@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#edf1f2" />
+    <title>Voice Bridge · Voice Translation</title>
+    <script src="./theme-init.js"></script>
+    <script src="./locale.js"></script>
+    <link rel="stylesheet" href="./base.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <div class="window-titlebar" data-tauri-drag-region aria-hidden="true"></div>
+      <main id="main-content" class="main-area" tabindex="-1">
+        <header class="page-header">
+          <div class="brand-lockup"><img class="brand-logo" id="brand-logo" src="./assets/app-icon-light.svg" alt="" aria-hidden="true" width="28" height="28"><span>Voice Bridge</span></div>
+          <nav class="top-nav" aria-label="Main navigation">
+            <button class="nav-tab active" data-view="voice-view" aria-controls="voice-view" aria-current="page">Voice</button>
+            <button class="nav-tab" data-view="models-view" aria-controls="models-view">Models</button>
+            <button class="nav-tab" data-view="settings-view" aria-controls="settings-view">Settings</button>
+            <button class="nav-tab" data-view="how-to-view" aria-controls="how-to-view">Guide</button>
+          </nav>
+          <div class="header-right">
+            <div class="service-state"><span class="status-dot" id="top-dot" aria-hidden="true"></span><span id="top-status" role="status" aria-live="polite">Starting voice service</span></div>
+            <label class="language-picker"><span class="visually-hidden">Application language</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M2.5 10h15M10 2.5c2.3 2.2 3.4 4.7 3.4 7.5s-1.1 5.3-3.4 7.5C7.7 15.3 6.6 12.8 6.6 10S7.7 4.7 10 2.5Z" /></svg><select class="app-language"><option value="en" data-user-content="true">English</option><option value="zh-CN" data-user-content="true">中文</option><option value="ru" data-user-content="true">Русский</option></select></label>
+            <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+              <svg class="theme-icon-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12.6A7.2 7.2 0 0 1 7.4 3.2a7.4 7.4 0 1 0 9.4 9.4Z" /></svg>
+              <svg class="theme-icon-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2" /><path d="M10 1.8v2M10 16.2v2M18.2 10h-2M3.8 10h-2m14-5.8-1.4 1.4M5.6 14.4l-1.4 1.4m11.6 0-1.4-1.4M5.6 5.6 4.2 4.2" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <section id="voice-view" class="view voice-view active-view">
+          <section class="session-controls" aria-label="Listening controls">
+            <div class="session-setup">
+              <label class="control-field" for="direction">Translate
+                <select id="direction">
+                  <option value="both">English ↔ Chinese</option><option value="zh">English → Chinese</option><option value="en">Chinese → English</option>
+                  <option value="en-ru">English → Russian</option><option value="ru-en">Russian → English</option>
+                </select>
+              </label>
+              <label class="control-field" for="live-source-select">Audio source
+                <select id="live-source-select"><option value="microphone">Microphone</option><option value="system">Computer audio</option></select>
+              </label>
+              <div id="mic-controls" class="mic-controls">
+                <select id="mic-device-select" aria-label="Choose microphone"></select>
+              </div>
+              <div id="audio-output-status" class="audio-output-status" hidden>
+                <div class="audio-output-current"><span>Current output</span><strong id="current-audio-output">Checking…</strong><button id="refresh-audio-outputs" class="text-link" type="button">Refresh</button></div>
+                <details><summary>Available outputs</summary><ul id="available-audio-outputs" class="audio-output-list"></ul></details>
+              </div>
+              <p id="audio-source-help" class="note" hidden>On macOS, allow Screen &amp; System Audio Recording if prompted. On Windows, capture uses the default audio output.</p>
+              <div class="voice-options" role="group" aria-label="Speed and quality">
+                <label class="switch-row"><span>Refine finished captions <small>Improve final captions. Turn off for the fastest streaming.</small></span><input id="whisper-refinement" type="checkbox" role="switch" checked disabled /></label>
+                <label class="switch-row"><span>Generate translated voice <small>Turn off for captions only and less processing.</small></span><input id="speech-output" type="checkbox" role="switch" checked disabled /></label>
+                <div id="mic-replacement-controls" hidden>
+                  <label class="switch-row"><span>Send translated voice to a virtual microphone</span><input id="replace-microphone" type="checkbox" role="switch" /></label>
+                  <div id="mic-output-device-row" class="mic-output-device-row" hidden>
+                    <select id="mic-output-device" aria-label="Virtual microphone"></select>
+                    <button id="refresh-virtual-microphones" class="text-link" type="button">Refresh</button>
+                  </div>
+                  <p id="mic-replacement-note" class="note">Choose the same virtual microphone in your call app.</p>
+                </div>
+                <p id="optional-model-note" class="note" hidden><span id="optional-model-copy"></span> <button class="text-link" type="button" data-open-models>Open Models</button></p>
+                <p id="voice-options-status" class="note" role="status"></p>
+              </div>
+            </div>
+            <div class="session-actions">
+              <p id="live-audio-message" role="status" class="live-audio-message" hidden></p>
+              <div id="microphone-meter-wrap" class="microphone-meter-wrap" hidden>
+                <span id="microphone-meter-label">Microphone input</span>
+                <div id="microphone-meter" class="microphone-meter" role="meter" aria-labelledby="microphone-meter-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="No input detected"><span id="microphone-meter-fill"></span></div>
+                <output id="microphone-meter-value">0%</output>
+              </div>
+              <p id="mute-note" class="mute-note" role="status" hidden>Microphone muted.</p>
+              <button class="button button-primary listen-button" id="live-listen-button" type="button" disabled aria-pressed="false" aria-describedby="live-audio-message">Start listening</button>
+              <div class="quick-actions">
+                <button id="mute-button" class="button button-quiet" type="button" aria-pressed="false">Mute mic</button>
+                <button id="stop-speech-button" class="button button-quiet" type="button">Stop speaking</button>
+              </div>
+              <p class="shortcut-note"><span id="mute-shortcut" hidden><span>Mute shortcut</span> <kbd id="mute-shortcut-key"></kbd></span><span id="mute-shortcut-missing" hidden>Mute shortcut unavailable. Use the mute button.</span></p>
+            </div>
+          </section>
+          <section class="transcript-panel" aria-labelledby="transcript-heading">
+            <div class="transcript-heading">
+              <div><h2 id="transcript-heading">Live transcript</h2><div class="transcript-meta"><span id="listen-pulse" class="pulse"></span><span id="stream-status">Not listening</span><span aria-hidden="true">·</span><span id="phrase-count">0 phrases</span></div></div>
+              <div class="transcript-heading-actions">
+                <button class="button button-quiet" id="copy-captions" type="button" disabled>Copy all</button>
+                <button class="button button-quiet" id="export-captions" type="button" disabled title="Save session captions to Downloads">Save captions</button>
+                <button class="button button-quiet" id="clear-button" type="button" disabled>Clear</button>
+              </div>
+            </div>
+            <div class="transcript-view-options" role="group" aria-label="Caption display">
+              <button class="chip" id="toggle-source" type="button" aria-pressed="true">Show original</button>
+              <button class="chip" id="toggle-large-text" type="button" aria-pressed="false">Larger text</button>
+            </div>
+            <p id="caption-export-status" class="caption-export-status" role="status" aria-live="polite"></p>
+            <div id="first-run-banner" class="setup-notice" hidden>
+              <div><strong id="banner-title">Models needed</strong><p id="banner-copy">Open Models to prepare this translation direction.</p></div>
+              <button class="button button-primary" type="button" data-open-models>Open Models</button>
+            </div>
+            <div id="transcript-list" class="transcript-list" role="log" aria-live="polite" aria-relevant="additions" aria-label="Live speech transcript"></div>
+            <button class="jump-latest" id="jump-latest" type="button" hidden><span>Jump to latest</span><b id="jump-count" hidden></b></button>
+          </section>
+        </section>
+
+        <dialog id="clear-caption-dialog" class="confirm-dialog" aria-labelledby="clear-caption-title" aria-describedby="clear-caption-description">
+          <h2 id="clear-caption-title">Clear captions?</h2>
+          <p id="clear-caption-description">This removes the current transcript and unsaved captions.</p>
+          <div class="dialog-actions"><button id="cancel-clear-captions" class="button button-quiet" type="button">Cancel</button><button id="confirm-clear-captions" class="button button-danger" type="button">Clear captions</button></div>
+        </dialog>
+
+        <section id="models-view" class="view models-view" hidden>
+          <div class="page-column">
+            <h1>Models</h1><p>Manage the speech, translation, and voice models stored on this device.</p>
+            <div class="model-setup">
+              <label class="model-direction-label" for="model-direction">Translation direction
+                <select id="model-direction">
+                  <option value="both">English ↔ Chinese</option><option value="zh">English → Chinese</option><option value="en">Chinese → English</option>
+                  <option value="en-ru">English → Russian</option><option value="ru-en">Russian → English</option>
+                </select>
+              </label>
+              <button id="prepare-models" class="button button-primary" type="button">Prepare models</button>
+            </div>
+            <div class="progress-wrap" hidden><div class="progress-track" id="model-progress-track" role="progressbar" aria-label="Preparing speech models" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span id="model-progress"></span></div><span id="model-progress-label"></span></div>
+            <p id="model-message" role="status" class="model-setup-message"></p>
+            <div class="models-toolbar"><h2>Local library</h2><div class="models-actions"><button id="download-selected" class="button button-quiet" type="button" disabled hidden>Download selected</button><button id="download-all" class="button button-quiet" type="button" disabled hidden>Download all</button><button id="refresh-models" class="button button-quiet" type="button">Refresh</button></div></div>
+            <p id="download-message" class="model-setup-message error" role="alert"></p>
+            <div id="model-library" class="model-library"><p>Checking local models…</p></div>
+          </div>
+          <dialog id="delete-model-dialog" class="confirm-dialog" aria-labelledby="delete-model-title" aria-describedby="delete-model-description">
+            <h2 id="delete-model-title">Remove model?</h2><p id="delete-model-description"><strong id="delete-model-name" data-user-content="true"></strong> <span>will be removed from this device. You can download it again in Models.</span></p>
+            <p id="delete-model-error" class="error" role="status"></p>
+            <div class="dialog-actions"><button id="cancel-delete-model" class="button button-quiet" type="button">Cancel</button><button id="confirm-delete-model" class="button button-danger" type="button">Remove model</button></div>
+          </dialog>
+        </section>
+
+        <section id="settings-view" class="view settings-view" hidden>
+          <div class="page-column">
+            <h1>Settings</h1><p>Choose your audio, language, and speech preferences.</p>
+            <section class="group">
+              <h2>Speech</h2>
+              <label class="row" for="response-style"><span>Response style<small>Sets the pause and search width together. Faster styles use shorter pauses.</small></span><select id="response-style" disabled><option value="quick">Fastest</option><option value="balanced" selected>Balanced · recommended</option><option value="accurate">More accurate</option><option value="custom">Custom</option></select></label>
+              <label class="row" for="speech-pause"><span>Wait after someone speaks<small>Longer pauses keep slow sentences together.</small></span><span class="range"><input id="speech-pause" type="range" min="300" max="1000" step="50" value="500" disabled /><output id="speech-pause-value">0.5 s</output></span></label>
+              <label class="row" for="speech-detection"><span>Speech detection</span><select id="speech-detection" disabled><option value="0">Catch the most speech</option><option value="1">Catch quieter speech</option><option value="2">Balanced · recommended</option><option value="3">Filter more background noise</option></select></label>
+              <label class="row switch-row"><span>Reduce microphone noise <small>Only changes microphone listening next time.</small></span><input id="mic-noise-reduction" type="checkbox" role="switch" checked /></label>
+              <p id="advanced-settings-note" role="status" class="note">Changes apply next time you start listening.</p>
+            </section>
+            <section class="group">
+              <h2>Captions</h2>
+              <label class="row switch-row"><span>Show original speech</span><input id="show-source" type="checkbox" role="switch" checked /></label>
+              <label class="row" for="caption-size"><span>Caption text size</span><select id="caption-size"><option value="standard">Standard</option><option value="large">Large</option></select></label>
+              <label class="row" for="caption-density"><span>Caption spacing</span><select id="caption-density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+            </section>
+            <section class="group">
+              <h2>Personal glossary</h2>
+              <p class="group-intro">Keep names and repeated terms translated the same way every time.</p>
+              <label class="row switch-row"><span>Use my glossary</span><input id="glossary-enabled" type="checkbox" role="switch" checked /></label>
+            <div class="glossary-form">
+              <label for="glossary-source-language">From<select id="glossary-source-language"><option value="en">English</option><option value="zh">Chinese</option><option value="ru">Russian</option></select></label>
+              <label for="glossary-target-language">To<select id="glossary-target-language"><option value="zh">Chinese</option><option value="en">English</option><option value="ru">Russian</option></select></label>
+              <label for="glossary-source-term">Term<input id="glossary-source-term" type="text" maxlength="80" autocomplete="off" /></label>
+              <label for="glossary-target-term">Translate as<input id="glossary-target-term" type="text" maxlength="80" autocomplete="off" /></label>
+              <button id="add-glossary-entry" class="button button-quiet" type="button">Add term</button>
+            </div>
+              <ul id="glossary-list" class="glossary-list" aria-label="Personal glossary terms"></ul>
+              <p id="glossary-message" class="note" role="status" aria-live="polite"></p>
+            </section>
+            <section class="group">
+              <h2>Application</h2>
+              <label class="row" for="app-language"><span>Application language</span><select id="app-language" class="app-language"><option value="en" data-user-content="true">English</option><option value="zh-CN" data-user-content="true">中文</option><option value="ru" data-user-content="true">Русский</option></select></label>
+              <label class="row switch-row"><span>Open quick controls at startup</span><input id="menubar-at-startup" type="checkbox" role="switch" /></label>
+            </section>
+            <section class="group">
+              <h2>Performance</h2>
+              <label class="row" for="model-device"><span>Speech processor</span><select id="model-device" disabled><option value="auto">Automatic (recommended)</option><option value="cpu">CPU</option><option value="mps">Apple GPU (MPS)</option><option value="cuda">NVIDIA GPU (CUDA)</option></select></label>
+              <p id="device-message" role="status" class="note" hidden></p>
+              <details>
+                <summary>Fine-tune settings</summary>
+              <label class="row" for="recognition-beam"><span>Recognition search width<small>Higher can be more accurate but slower.</small></span><span class="range"><input id="recognition-beam" type="range" min="1" max="5" step="1" value="2" disabled /><output id="recognition-beam-value">2</output></span></label>
+              <label class="row" for="translation-beam"><span>Translation search width<small>Used for English to Chinese. Higher can be more accurate but slower.</small></span><span class="range"><input id="translation-beam" type="range" min="1" max="4" step="1" value="2" disabled /><output id="translation-beam-value">2</output></span></label>
+              <label class="row" for="cpu-threads"><span>CPU threads</span><span class="range"><input id="cpu-threads" type="range" min="1" max="32" step="1" value="4" disabled /><output id="cpu-threads-value">4</output></span></label>
+              </details>
+              <details>
+                <summary>Timing and health</summary>
+              <dl class="metrics-list">
+                <div><dt>GigaAM recognition</dt><dd id="metric-quick-recognition">—</dd></div>
+                <div><dt>Whisper recognition</dt><dd id="metric-recognition">—</dd></div>
+                <div><dt>Streaming recognition</dt><dd id="metric-streaming-recognition">—</dd></div>
+                <div><dt>Translation</dt><dd id="metric-translation">—</dd></div>
+                <div><dt>Phrase end to translated caption</dt><dd id="metric-caption">—</dd></div>
+                <div><dt>Speech generation</dt><dd id="metric-speech-generation">—</dd></div>
+                <div><dt>Audio playback</dt><dd id="metric-playback">—</dd></div>
+                <div><dt>Queue wait, 95th percentile</dt><dd id="metric-queue-wait">—</dd></div>
+                <div><dt>Dropped phrases</dt><dd id="metric-dropped-phrases">0</dd></div>
+              </dl>
+              </details>
+            </section>
+          </div>
+        </section>
+
+        <section id="how-to-view" class="view guide-view" hidden>
+          <div class="page-column">
+            <h1>Guide</h1><p>Get started with live translation and quick controls.</p>
+          <ol class="guide-steps">
+            <li><h2>Prepare your models</h2><p>Open Models and prepare the models for your translation direction, or download single models from the local library. Downloads stay on this device, and you can remove the ones you no longer use.</p></li>
+            <li><h2>Choose your audio</h2><p>On Voice, choose Microphone or Computer audio, then select a translation direction. On macOS, allow Screen &amp; System Audio Recording when prompted. On Windows, computer audio uses the default output device.</p></li>
+            <li><h2>Listen and play</h2><p>Start listening to see the transcript and translation. Use Play voice on a translated phrase to hear it, Stop speaking to silence it, and Mute mic to pause your side. Scroll up to read earlier phrases, and use Copy, Copy all or Save captions to keep the text.</p></li>
+            <li><h2>Use a virtual microphone</h2><p>With Microphone selected, enable the virtual microphone option and choose a device. Select the same device as your microphone in your call app.</p></li>
+            <li><h2>Open quick controls</h2><p>Use the Voice Bridge menu bar icon to start or stop listening. Enable quick controls at startup in Settings. Closing the main window keeps Voice Bridge running. Choose Quit in quick controls or the menu bar icon to exit.</p></li>
+          </ol>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./audio-controls.js" defer></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

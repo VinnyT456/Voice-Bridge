@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#edf1f2" />
+    <title>Voice Bridge controls</title>
+    <script src="./theme-init.js"></script>
+    <script src="./locale.js"></script>
+    <script src="./audio-controls.js" defer></script>
+    <script src="./menubar.js" defer></script>
+    <link rel="stylesheet" href="./base.css" />
+    <link rel="stylesheet" href="./menubar.css" />
+  </head>
+  <body>
+    <main class="popover">
+      <header class="topbar">
+        <img id="menubar-logo" src="./assets/app-icon-light.svg" alt="" aria-hidden="true" width="26" height="26" />
+        <h1>Voice Bridge</h1>
+        <span id="listen-state" class="state-label" role="status" aria-live="polite">Starting…</span>
+        <button id="close-panel" class="icon-button" type="button" aria-label="Hide quick controls" title="Hide quick controls">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+        </button>
+      </header>
+
+      <section class="controls" aria-label="Listening controls">
+        <div class="audio-options">
+          <label for="translation-direction">Translate
+            <select id="translation-direction">
+              <option value="both">English ↔ Chinese</option>
+              <option value="zh">English → Chinese</option>
+              <option value="en">Chinese → English</option>
+              <option value="en-ru">English → Russian</option>
+              <option value="ru-en">Russian → English</option>
+            </select>
+          </label>
+          <label for="audio-source">Audio source
+            <select id="audio-source">
+              <option value="microphone">Microphone</option>
+              <option value="system">Computer audio</option>
+            </select>
+          </label>
+        </div>
+        <div id="mic-controls">
+          <select id="mic-device-select" aria-label="Choose microphone"></select>
+        </div>
+        <div id="audio-output" class="output-note" hidden>
+          <span>Current output</span><strong id="audio-output-name">Checking…</strong>
+        </div>
+
+        <button id="listen-button" class="button button-primary listen-button" type="button" aria-pressed="false" aria-describedby="listen-message" disabled>Checking speech setup…</button>
+        <div class="quick-actions">
+          <button id="mute-button" class="button button-quiet" type="button" aria-pressed="false">Mute mic</button>
+          <button id="stop-speech-button" class="button button-quiet" type="button">Stop speaking</button>
+        </div>
+        <p id="mute-note" class="mute-note" role="status" hidden>Microphone muted.</p>
+        <p id="listen-message" class="message" role="status" aria-live="polite">Connecting to the local speech service.</p>
+
+        <details class="options">
+          <summary><span>Options</span><span id="virtual-mic-on" class="option-state" hidden>Virtual microphone on</span></summary>
+          <div class="options-body">
+            <label class="switch-row"><span>Refine finished captions <small>Improve final captions. Turn off for the fastest streaming.</small></span><input id="whisper-refinement" type="checkbox" role="switch" checked disabled /></label>
+            <label class="switch-row"><span>Generate translated voice <small>Turn off for captions only and less processing.</small></span><input id="speech-output" type="checkbox" role="switch" checked disabled /></label>
+            <div id="mic-replacement-controls" hidden>
+              <label class="switch-row"><span>Send translated voice to a virtual microphone</span><input id="replace-microphone" type="checkbox" role="switch" /></label>
+              <div id="mic-output-device-row" class="mic-output-device-row" hidden>
+                <select id="mic-output-device" aria-label="Virtual microphone"></select>
+                <button id="refresh-virtual-microphones" class="text-link" type="button">Refresh</button>
+              </div>
+              <p id="mic-replacement-note" class="note">Choose the same virtual microphone in your call app.</p>
+            </div>
+            <p id="voice-options-status" class="note" role="status"></p>
+            <p class="shortcut-note"><span id="mute-shortcut" hidden><span>Mute shortcut</span> <kbd id="mute-shortcut-key"></kbd></span><span id="mute-shortcut-missing" hidden>Mute shortcut unavailable. Use the mute button.</span></p>
+          </div>
+        </details>
+        <p id="optional-model-note" class="note" hidden><span>An optional model is missing. Captions can still run.</span> <button id="open-models" class="text-link" type="button">Open Models</button></p>
+      </section>
+
+      <section class="transcript-card" aria-labelledby="transcript-heading">
+        <div class="transcript-title-row">
+          <h2 id="transcript-heading">Live transcript</h2>
+          <button id="clear-transcript" class="text-link" type="button">Clear</button>
+        </div>
+        <div id="transcript-list" class="transcript-list" role="log" aria-live="polite" aria-relevant="additions" aria-label="Recent speech and translations"></div>
+      </section>
+
+      <footer class="footer">
+        <button id="open-main" class="text-link" type="button">Open full app</button>
+        <button id="quit-app" class="text-link" type="button">Quit Voice Bridge</button>
+      </footer>
+    </main>
+  </body>
+</html>
