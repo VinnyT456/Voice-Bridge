@@ -27,9 +27,15 @@ fn main() {
             };
 
         if needs_compile {
+            // Without a target, swiftc builds for the building machine's macOS only.
+            let swift_target = if target.starts_with("aarch64") {
+                "arm64-apple-macos14.0"
+            } else {
+                "x86_64-apple-macos14.0"
+            };
             let result = Command::new("xcrun")
                 .arg("swiftc")
-                .arg("-O")
+                .args(["-O", "-target", swift_target])
                 .arg(&source)
                 .args([
                     "-framework", "ScreenCaptureKit",
