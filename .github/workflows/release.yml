@@ -44,6 +44,11 @@ jobs:
         run: |
           app="src-tauri/target/release/bundle/macos/Voice Bridge.app"
           codesign --verify --deep --strict "$app"
+          # build.rs writes a shell script instead when Swift fails to compile.
+          helper="$app/Contents/Resources/binaries/system-audio-capture"
+          file "$helper" | grep -q Mach-O
+          vtool -show-build "$helper" | grep -E 'minos 14\.0'
+          /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist"
           uv run --no-project --python 3.12 python scripts/smoke_test.py "$app/Contents/Resources/backend"
       - name: Test the Windows installer
         if: runner.os == 'Windows'
@@ -53,6 +58,28 @@ jobs:
           $target = "$env:RUNNER_TEMP\VoiceBridge"
           Start-Process $installer.FullName -ArgumentList '/S', "/D=$target" -Wait
           uv run --no-project --python 3.12 python scripts/smoke_test.py "$target\backend"
+          if ($LASTEXITCODE -ne 0) { throw "The bundled backend failed to start." }
+
+          # The app itself must find and start the Python it ships.
+          $log = "$env:APPDATA\com.vincent.voicebridge\backend.log"
+          $app = Start-Process "$target\voice-bridge.exe" -PassThru
+          try {
+            $deadline = (Get-Date).AddMinutes(3)
+            while ($true) {
+              try { Invoke-RestMethod http://127.0.0.1:8765/api/status -TimeoutSec 5 | Out-Null; break }
+              catch {
+                if ($app.HasExited -or (Get-Date) -gt $deadline) { throw "The installed app's backend did not answer." }
+                Start-Sleep 2
+              }
+            }
+            $owner = (Get-NetTCPConnection -LocalPort 8765 -State Listen).OwningProcess | Select-Object -First 1
+            $path = (Get-Process -Id $owner).Path
+            "Backend runs from $path"
+            if ($path -notlike "*\VoiceBridge\backend\python\*") { throw "The app did not use its bundled Python." }
+          } finally {
+            if (Test-Path $log) { Get-Content $log -Tail 30 }
+            taskkill /PID $app.Id /T /F
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
@@ -77,6 +104,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          find installers -type f
-          gh release create "$GITHUB_REF_NAME" $(find installers -type f -name '*.dmg' -o -type f -name '*.exe') \
+          # The file names contain spaces.
+          mapfile -d '' files < <(find installers -type f \( -name '*.dmg' -o -name '*.exe' \) -print0)
+          printf '%s\n' "${files[@]}"
+          test "${#files[@]}" -eq 2
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
             --title "Voice Bridge $GITHUB_REF_NAME" --notes-file docs/install.md

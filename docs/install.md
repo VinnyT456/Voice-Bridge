@@ -18,7 +18,7 @@ you the first time.
 On first launch the app starts downloading the models it needs, about 1.7 GB for
 English–Chinese, so stay online. Watch progress under **Models**. The installed app keeps its models in its own data folder:
 `~/Library/Application Support/com.vincent.voicebridge/` on macOS and
-`%APPDATA%\\com.vincent.voicebridge\\` on Windows.
+`%APPDATA%\com.vincent.voicebridge\` on Windows.
 
 The Windows build has been checked automatically but not tried by hand with real audio.
 
