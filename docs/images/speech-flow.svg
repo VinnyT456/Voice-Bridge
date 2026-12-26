@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260" role="img" aria-labelledby="title desc">
+  <title id="title">Voice Bridge speech flow</title>
+  <desc id="desc">Microphone or computer audio is recognized as text, translated, and shown as captions or played as speech.</desc>
+  <rect width="960" height="260" rx="20" fill="#111820"/>
+  <g fill="#1d2936" stroke="#37495d" stroke-width="1.5">
+    <rect x="24" y="32" width="198" height="196" rx="16"/>
+    <rect x="262" y="32" width="198" height="196" rx="16"/>
+    <rect x="500" y="32" width="198" height="196" rx="16"/>
+    <rect x="738" y="32" width="198" height="196" rx="16"/>
+  </g>
+  <g fill="none" stroke="#72d5d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M107 72v23a16 16 0 0 0 32 0V72M115 69a8 8 0 0 1 16 0v20a8 8 0 0 1-16 0zM123 111v13m-12 0h24"/>
+    <path d="M328 70h65v43h-65z M339 82h43m-43 10h35m-35 10h24"/>
+    <path d="M560 76h55m-9-9 9 9-9 9m9 20h-55m9-9-9 9 9 9"/>
+    <path d="M797 76h15l17-13v52l-17-13h-15z M839 77q15 12 0 26m9-35q26 22 0 44"/>
+    <path d="m232 130 18 0m-7-7 7 7-7 7m227 0h18m-7-7 7 7-7 7m227 0h18m-7-7 7 7-7 7"/>
+  </g>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <g fill="#f0f5fa" font-size="19" font-weight="600">
+      <text x="123" y="160">Audio input</text>
+      <text x="361" y="160">Recognize</text>
+      <text x="599" y="160">Translate</text>
+      <text x="837" y="160">Output</text>
+    </g>
+    <g fill="#b3c3d4" font-size="13">
+      <text x="123" y="185">Mic or computer</text>
+      <text x="361" y="185">Speech to text</text>
+      <text x="599" y="185">Language models</text>
+      <text x="837" y="185">Captions and voice</text>
+    </g>
+  </g>
+</svg>
