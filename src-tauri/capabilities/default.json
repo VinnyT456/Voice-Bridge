@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Lets both windows receive events and drag by the title bar.",
+  "windows": ["main", "menubar"],
+  "permissions": ["core:event:default", "core:window:allow-start-dragging"]
+}
