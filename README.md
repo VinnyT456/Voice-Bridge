@@ -38,7 +38,13 @@ The demo shows the app's interface with a scripted sample conversation, so its t
 
 ![Settings page with speech and processor preferences](docs/images/settings.png)
 
+## Download
+
+Installers for Apple silicon Macs and 64-bit Windows are on the [Releases page](https://github.com/VinnyT456/Voice-Bridge/releases). Read [Install notes](docs/install.md) first: the builds are unsigned, so your computer warns you on first launch.
+
 ## Requirements
+
+These apply to running from source. The installers bring their own Python.
 
 - **macOS or Windows.** Linux is not supported: there is no system-audio capture for it.
 - **Python 3.11–3.13.** uv can install it for you.
@@ -114,8 +120,10 @@ The SDK leaves audio capture and playback to your application.
 
 ## Development
 
-See [Contributing](CONTRIBUTING.md) for setup and checks. The desktop app currently runs from a source checkout. Release installers still need the Python runtime and app resources packaged with them.
+See [Contributing](CONTRIBUTING.md) for setup and checks.
+
+To publish a release, set the version in `src-tauri/tauri.conf.json`, then push a matching tag such as `v0.1.0`. The [Release workflow](.github/workflows/release.yml) builds both installers, starts the packaged backend on each system, and publishes them. It can also be run by hand from the Actions tab to test a build without publishing.
 
 ## License
 
-The code in this repository is released under the [MIT License](LICENSE). Model weights are not covered by it; each has its own license. The Russian voice is **noncommercial** (CC BY-NC-SA 4.0). See [Models and licenses](docs/models.md).
+The code in this repository is released under the [MIT License](LICENSE). The installers also contain third-party software, some under the GPL: see [Third-party notices](THIRD_PARTY_NOTICES.md). Model weights are not covered by it; each has its own license. The Russian voice is **noncommercial** (CC BY-NC-SA 4.0). See [Models and licenses](docs/models.md).
