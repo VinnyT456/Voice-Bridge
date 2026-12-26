@@ -1,0 +1,12 @@
+{
+  "bundle": {
+    "resources": {
+      "target/voice-bridge-backend": "backend"
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "14.0",
+      "hardenedRuntime": false
+    }
+  }
+}

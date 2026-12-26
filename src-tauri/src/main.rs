@@ -128,9 +128,57 @@ fn system_audio_helper_path(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(helper)
 }
 
+/// The Python runtime and app code shipped inside an installed build.
+struct Bundled {
+    python: PathBuf,
+    root: PathBuf,
+}
+
+fn bundled_backend(app: &AppHandle) -> Option<Bundled> {
+    if cfg!(debug_assertions) {
+        return None;
+    }
+    let root = app.path().resolve("backend", BaseDirectory::Resource).ok()?;
+    let python = if cfg!(windows) {
+        root.join("python").join("python.exe")
+    } else {
+        root.join("python").join("bin").join("python3")
+    };
+    python.is_file().then_some(Bundled { python, root })
+}
+
+/// Runs a module with the shipped Python, keeping every write in the app data folder.
+fn bundled_command(app: &AppHandle, bundled: &Bundled, module: &str) -> Result<Command, String> {
+    let data = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| format!("Could not find the app data folder: {error}"))?;
+    std::fs::create_dir_all(&data)
+        .map_err(|error| format!("Could not create the app data folder: {error}"))?;
+    let mut command = Command::new(&bundled.python);
+    command
+        .current_dir(&bundled.root)
+        .args(["-m", module])
+        .env("VOICE_BRIDGE_DATA_DIR", data)
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .env("PYTHONNOUSERSITE", "1")
+        .env("PYTHONUTF8", "1")
+        .env_remove("PYTHONHOME")
+        .env_remove("PYTHONPATH");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
+    Ok(command)
+}
+
 #[cfg(target_os = "windows")]
-fn windows_audio_command() -> Result<Command, String> {
+fn windows_audio_command(app: &AppHandle) -> Result<Command, String> {
     use std::os::windows::process::CommandExt;
+    if let Some(bundled) = bundled_backend(app) {
+        return bundled_command(app, &bundled, "app.windows_audio_capture");
+    }
     let root = project_root();
     let python = root.join(".venv").join("Scripts").join("python.exe");
     if !python.is_file() {
@@ -159,8 +207,7 @@ fn list_audio_outputs(app: AppHandle) -> Result<String, String> {
     }
     #[cfg(target_os = "windows")]
     {
-        let _ = app;
-        let output = windows_audio_command()?.arg("--list-outputs").output()
+        let output = windows_audio_command(&app)?.arg("--list-outputs").output()
             .map_err(|error| format!("Could not list audio outputs: {error}"))?;
         if !output.status.success() {
             return Err("Could not identify the current audio output.".to_string());
@@ -189,7 +236,7 @@ fn start_system_audio_capture(
         #[cfg(target_os = "macos")]
         let mut command = Command::new(system_audio_helper_path(&app)?);
         #[cfg(target_os = "windows")]
-        let mut command = windows_audio_command()?;
+        let mut command = windows_audio_command(&app)?;
 
         let mut capture = state
             .system_audio
@@ -442,7 +489,17 @@ fn main() {
 
             let root = project_root();
             let mut children = Vec::new();
-            let backend_child = if let Some(uv) = uv_command() {
+            let backend_child = if let Some(bundled) = bundled_backend(app.handle()) {
+                let mut command = bundled_command(app.handle(), &bundled, "uvicorn")?;
+                let data = app.path().app_data_dir()?;
+                let log = std::fs::File::create(data.join("backend.log"))?;
+                command
+                    .args(["app.api:app", "--host", "127.0.0.1", "--port", "8765"])
+                    .stdout(Stdio::null())
+                    .stderr(log)
+                    .spawn()
+                    .ok()
+            } else if let Some(uv) = uv_command() {
                 Command::new(uv)
                     .args([
                         "run",
