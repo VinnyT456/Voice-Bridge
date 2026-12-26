@@ -73,7 +73,7 @@ def prepare_sensevoice(destination: Path) -> bool:
 if __name__ == "__main__":
     from app.config import settings
     from app.model_storage import ModelStorage
-    from app.config import ROOT_DIR
+    from app.config import DATA_DIR
 
-    destination = ModelStorage(ROOT_DIR, settings).check_sensevoice_install()
+    destination = ModelStorage(DATA_DIR, settings).check_sensevoice_install()
     prepare_sensevoice(destination)

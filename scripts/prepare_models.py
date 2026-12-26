@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL_ROOT = ROOT / "models"
+MODEL_ROOT = Path(os.getenv("VOICE_BRIDGE_DATA_DIR") or ROOT) / "models"
 TTS_DIR = MODEL_ROOT / "tts" / "vits-melo-tts-zh_en"
 TTS_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-melo-tts-zh_en.tar.bz2"
 STREAMING_STT_DIR = (

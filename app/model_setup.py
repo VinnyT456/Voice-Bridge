@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from app.config import ROOT_DIR, settings
+from app.config import DATA_DIR, settings
 from app.model_storage import DOWNLOAD_BYTES, MODEL_IDS
 
 logger = logging.getLogger(__name__)
@@ -300,7 +300,7 @@ class ModelSetup:
         elif model_id == "translation_ru_en":
             prepare_quickmt_translation(settings.quickmt_ru_en_id, Path(settings.quickmt_ru_en_dir))
         elif model_id == "tts":
-            expected = ROOT_DIR / "models/tts/vits-melo-tts-zh_en"
+            expected = DATA_DIR / "models/tts/vits-melo-tts-zh_en"
             if Path(settings.tts_model_dir) != expected:
                 raise RuntimeError("Install the shared voice at the configured TTS_MODEL_DIR.")
             prepare_tts()

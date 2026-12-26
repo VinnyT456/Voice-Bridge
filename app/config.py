@@ -7,7 +7,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(ROOT_DIR / ".env")
+# Models and .env live here. The installed app sets it, because its own folder is read-only.
+DATA_DIR = Path(os.getenv("VOICE_BRIDGE_DATA_DIR") or ROOT_DIR)
+load_dotenv(DATA_DIR / ".env")
 
 STREAMING_STT_DIR = (
     "models/asr/sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05"
@@ -18,13 +20,13 @@ GIGAAM_DIR = "models/asr/sherpa-onnx-nemo-transducer-punct-giga-am-v4-ru-en-2026
 
 def _path_from_env(key: str, fallback: str) -> Path:
     value = Path(os.getenv(key, fallback)).expanduser()
-    return value if value.is_absolute() else ROOT_DIR / value
+    return value if value.is_absolute() else DATA_DIR / value
 
 
 def _streaming_stt_dir() -> Path:
     path = _path_from_env("STREAMING_STT_MODEL_DIR", STREAMING_STT_DIR)
     # .env files written for earlier versions still name the model this one replaced.
-    return ROOT_DIR / STREAMING_STT_DIR if path.name == SUPERSEDED_STREAMING_STT else path
+    return DATA_DIR / STREAMING_STT_DIR if path.name == SUPERSEDED_STREAMING_STT else path
 
 
 def _bool_from_env(key: str, fallback: bool = True) -> bool:
@@ -63,8 +65,8 @@ class Settings:
     russian_streaming_stt_model_dir: Path
     whisper_refinement: bool = True
     speech_output: bool = True
-    gigaam_model_dir: Path = ROOT_DIR / GIGAAM_DIR
-    sensevoice_model_dir: Path = ROOT_DIR / "models/asr/sensevoice-small-int8"
+    gigaam_model_dir: Path = DATA_DIR / GIGAAM_DIR
+    sensevoice_model_dir: Path = DATA_DIR / "models/asr/sensevoice-small-int8"
 
 
 settings = Settings(

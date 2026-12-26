@@ -16,7 +16,7 @@ from starlette.websockets import WebSocketDisconnected
 from app.audio_runtime import AudioRuntime
 from app.audio_devices import VirtualAudioDeviceError, list_virtual_microphones
 from app.events import EventBroker
-from app.config import ROOT_DIR, settings
+from app.config import DATA_DIR, settings
 from app.live_audio import LiveAudioSession, with_simplified_terms
 from app.model_setup import ModelSetup
 from app.model_storage import ModelStorage
@@ -35,7 +35,7 @@ runtime = AudioRuntime(
 user_settings = load_user_settings()
 models.set_glossary(with_simplified_terms(user_settings["glossary"]),
                     user_settings["glossary_enabled"])
-model_storage = ModelStorage(ROOT_DIR, settings)
+model_storage = ModelStorage(DATA_DIR, settings)
 model_setup = ModelSetup(models, model_storage, whisper_refinement=settings.whisper_refinement,
                          speech_output=settings.speech_output)
 model_operations = asyncio.Lock()
@@ -243,7 +243,7 @@ async def configure_processor(payload: ProcessorRequest) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-    env_path = ROOT_DIR / ".env"
+    env_path = DATA_DIR / ".env"
     set_key(str(env_path), "MODEL_DEVICE", payload.model_device, quote_mode="never")
     try:
         env_path.chmod(0o600)
@@ -289,7 +289,7 @@ async def configure_advanced_settings(payload: AdvancedSettingsRequest) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    env_path = ROOT_DIR / ".env"
+    env_path = DATA_DIR / ".env"
     for key, value in values.items():
         set_key(str(env_path), key.upper(), str(value).lower(), quote_mode="never")
     try:

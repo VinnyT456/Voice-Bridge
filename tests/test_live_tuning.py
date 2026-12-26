@@ -205,7 +205,7 @@ class AdvancedSettingsTests(unittest.IsolatedAsyncioTestCase):
         setup = SimpleNamespace(status=lambda: {"state": "ready"}, invalidate_warmup=Mock(),
                                 set_processing_options=Mock(), warmup_if_ready=AsyncMock())
         with tempfile.TemporaryDirectory() as directory, patch.multiple(
-            api, models=models, runtime=runtime, model_setup=setup, ROOT_DIR=Path(directory),
+            api, models=models, runtime=runtime, model_setup=setup, DATA_DIR=Path(directory),
             _service_status=Mock(return_value={}),
         ):
             await api.configure_advanced_settings(api.AdvancedSettingsRequest(translation_beam_size=3))
