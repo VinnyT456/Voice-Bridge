@@ -1,0 +1,19 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+node_modules/
+target/
+src-tauri/gen/
+dist/
+models/**
+!models/.gitkeep
+
+# Local editor and assistant files
+.impeccable/
+.codex/
+.idea/
+.vscode/
+.env.*
+!.env.example
